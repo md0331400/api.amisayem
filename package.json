@@ -1,0 +1,20 @@
+{
+  "name": "api.amisayem",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sayem WebStore backend API (v1) — Vercel serverless functions over Firebase RTDB via the Admin SDK",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:unit": "node --test tests/unit/",
+    "test:route": "node --test tests/route/",
+    "gen:routes": "node tools/gen-routes.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.1.0",
+    "qrcode-generator": "^1.5.2"
+  }
+}

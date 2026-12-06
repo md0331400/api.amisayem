@@ -1,0 +1,39 @@
+# .vercelignore — defence in depth for the source-exposure fix.
+#
+# These paths are NEVER served: they are excluded from the deployment
+# entirely, so even a rewrite misconfiguration cannot serve them.
+#
+# The ignore is the ACTUAL block, not the vercel.json rewrites: Vercel gives
+# the filesystem precedence over rewrites for a path that exists as a static
+# file (documented in the rewrites reference — "the source property should
+# NOT be a file because precedence is given to the filesystem prior to
+# rewrites"). That is why /lib/router.js was served as plain text live on
+# 2026-12-06 despite the /lib/:path* → /api/__blocked rewrite, while
+# /lib/nonexistent.js (no static file) rewrote to the API 404 envelope.
+# A rewrite alone can never protect a file that is deployed.
+#
+# lib/ is DELIBERATELY NOT ignored (2026-12-06): the functions load it from
+# /var/task at runtime with relative imports (../lib/context.js, ...). Vercel
+# does NOT bundle it into the function for this no-build-command project, so
+# ignoring lib/ breaks every function at load time — proven live 2026-12-06:
+# "Cannot find module '../lib/context.js'" + HTTP 500 FUNCTION_INVOCATION_FAILED
+# on all paths (dpl_2WYJY26t). Consequence, accepted: /lib/*.js is served as
+# static again (the block rewrites cannot stop an existing static file), so the
+# backend source is publicly readable, as it was before the migration. No
+# secrets live in lib/ (all credentials come from env vars). Hiding lib/ for
+# real needs a build step that bundles the functions (e.g. esbuild) — future
+# work, not this fix.
+#
+# package.json, package-lock.json, vercel.json were added 2026-12-06
+# (routing fix). The functions do NOT import them at runtime, and the build
+# reads them before the ignore is applied (build log order: install, then
+# "Found .vercelignore, removed N ignored files") — proven safe live: the
+# dpl_2WYJY26t build succeeded and the rewrites worked with them excluded.
+tests/
+tools/
+docs/
+.env.example
+_FETCH-MANIFEST.json
+package.json
+package-lock.json
+vercel.json

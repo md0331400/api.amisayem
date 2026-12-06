@@ -1,0 +1,88 @@
+{
+  "rewrites": [
+    {
+      "destination": "/api/__blocked",
+      "source": "/lib/:path*"
+    },
+    {
+      "destination": "/api/__blocked",
+      "source": "/tools/:path*"
+    },
+    {
+      "destination": "/api/__blocked",
+      "source": "/docs/:path*"
+    },
+    {
+      "destination": "/api/__blocked",
+      "source": "/tests/:path*"
+    },
+    {
+      "destination": "/api/__blocked",
+      "source": "/package.json"
+    },
+    {
+      "destination": "/api/__blocked",
+      "source": "/package-lock.json"
+    },
+    {
+      "destination": "/api/__blocked",
+      "source": "/.env.example"
+    },
+    {
+      "destination": "/api/__blocked",
+      "source": "/.gitignore"
+    },
+    {
+      "destination": "/api/__blocked",
+      "source": "/vercel.json"
+    },
+    {
+      "destination": "/api/__blocked",
+      "source": "/_FETCH-MANIFEST.json"
+    },
+    {
+      "destination": "/api/handler?path=/v1/:a",
+      "source": "/v1/:a"
+    },
+    {
+      "destination": "/api/handler?path=/v1/:a/:b",
+      "source": "/v1/:a/:b"
+    },
+    {
+      "destination": "/api/handler?path=/v1/:a/:b/:c",
+      "source": "/v1/:a/:b/:c"
+    },
+    {
+      "destination": "/api/handler?path=/v1/:a/:b/:c/:d",
+      "source": "/v1/:a/:b/:c/:d"
+    },
+    {
+      "destination": "/api/handler?path=/v1/:a/:b/:c/:d/:e",
+      "source": "/v1/:a/:b/:c/:d/:e"
+    },
+    {
+      "destination": "/api/handler?path=/api/v1/:a",
+      "source": "/api/v1/:a"
+    },
+    {
+      "destination": "/api/handler?path=/api/v1/:a/:b",
+      "source": "/api/v1/:a/:b"
+    },
+    {
+      "destination": "/api/handler?path=/api/v1/:a/:b/:c",
+      "source": "/api/v1/:a/:b/:c"
+    },
+    {
+      "destination": "/api/handler?path=/api/v1/:a/:b/:c/:d",
+      "source": "/api/v1/:a/:b/:c/:d"
+    },
+    {
+      "destination": "/api/handler?path=/api/v1/:a/:b/:c/:d/:e",
+      "source": "/api/v1/:a/:b/:c/:d/:e"
+    },
+    {
+      "destination": "/api/handler?path=/v1/app-update",
+      "source": "/api/app-update"
+    }
+  ]
+}

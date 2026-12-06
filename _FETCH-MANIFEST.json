@@ -1,0 +1,312 @@
+[
+  {
+    "path": ".env.example",
+    "size": 3334,
+    "status": "ok"
+  },
+  {
+    "path": ".gitignore",
+    "size": 346,
+    "status": "ok"
+  },
+  {
+    "path": ".vercelignore",
+    "size": 733,
+    "status": "ok"
+  },
+  {
+    "path": "api/[...path].js",
+    "size": 737,
+    "status": "ok"
+  },
+  {
+    "path": "docs/VERCEL-HOBBY-FUNCTION-CONSOLIDATION.md",
+    "size": 2223,
+    "status": "ok"
+  },
+  {
+    "path": "docs/step3/S3-21-ENV-KEY-GENERATION-GUIDE.md",
+    "size": 32008,
+    "status": "ok"
+  },
+  {
+    "path": "docs/step3/generate-backend-env-keys.ps1",
+    "size": 25410,
+    "status": "ok"
+  },
+  {
+    "path": "index.html",
+    "size": 475,
+    "status": "ok"
+  },
+  {
+    "path": "lib/admin-token.js",
+    "size": 4280,
+    "status": "ok"
+  },
+  {
+    "path": "lib/attribution.js",
+    "size": 7317,
+    "status": "ok"
+  },
+  {
+    "path": "lib/audit.js",
+    "size": 5968,
+    "status": "ok"
+  },
+  {
+    "path": "lib/authn-user.js",
+    "size": 6745,
+    "status": "ok"
+  },
+  {
+    "path": "lib/authz-admin.js",
+    "size": 10311,
+    "status": "ok"
+  },
+  {
+    "path": "lib/cache.js",
+    "size": 1845,
+    "status": "ok"
+  },
+  {
+    "path": "lib/catalog.js",
+    "size": 4400,
+    "status": "ok"
+  },
+  {
+    "path": "lib/challenge.js",
+    "size": 2530,
+    "status": "ok"
+  },
+  {
+    "path": "lib/context.js",
+    "size": 3315,
+    "status": "ok"
+  },
+  {
+    "path": "lib/db.js",
+    "size": 11936,
+    "status": "ok"
+  },
+  {
+    "path": "lib/env.js",
+    "size": 8746,
+    "status": "ok"
+  },
+  {
+    "path": "lib/errors.js",
+    "size": 8269,
+    "status": "ok"
+  },
+  {
+    "path": "lib/firebase-auth.js",
+    "size": 6068,
+    "status": "ok"
+  },
+  {
+    "path": "lib/handlers/index.js",
+    "size": 9114,
+    "status": "ok"
+  },
+  {
+    "path": "lib/http.js",
+    "size": 9534,
+    "status": "ok"
+  },
+  {
+    "path": "lib/ids.js",
+    "size": 5483,
+    "status": "ok"
+  },
+  {
+    "path": "lib/mask.js",
+    "size": 2678,
+    "status": "ok"
+  },
+  {
+    "path": "lib/password.js",
+    "size": 5129,
+    "status": "ok"
+  },
+  {
+    "path": "lib/policy.js",
+    "size": 8525,
+    "status": "ok"
+  },
+  {
+    "path": "lib/route-table.js",
+    "size": 27888,
+    "status": "ok"
+  },
+  {
+    "path": "lib/router.js",
+    "size": 16536,
+    "status": "ok"
+  },
+  {
+    "path": "lib/services/admin-analytics.js",
+    "size": 25422,
+    "status": "ok"
+  },
+  {
+    "path": "lib/services/admin-apps.js",
+    "size": 8924,
+    "status": "ok"
+  },
+  {
+    "path": "lib/services/admin-auth.js",
+    "size": 27218,
+    "status": "ok"
+  },
+  {
+    "path": "lib/services/admin-content.js",
+    "size": 15365,
+    "status": "ok"
+  },
+  {
+    "path": "lib/services/admin-settings.js",
+    "size": 10542,
+    "status": "ok"
+  },
+  {
+    "path": "lib/services/admin-totp.js",
+    "size": 8326,
+    "status": "ok"
+  },
+  {
+    "path": "lib/services/admin-users.js",
+    "size": 12391,
+    "status": "ok"
+  },
+  {
+    "path": "lib/services/analytics.js",
+    "size": 4439,
+    "status": "ok"
+  },
+  {
+    "path": "lib/services/catalogue.js",
+    "size": 14593,
+    "status": "ok"
+  },
+  {
+    "path": "lib/services/download.js",
+    "size": 13116,
+    "status": "ok"
+  },
+  {
+    "path": "lib/services/phone.js",
+    "size": 5500,
+    "status": "ok"
+  },
+  {
+    "path": "lib/services/social.js",
+    "size": 10761,
+    "status": "ok"
+  },
+  {
+    "path": "lib/services/storefront.js",
+    "size": 29881,
+    "status": "ok"
+  },
+  {
+    "path": "lib/shapes.js",
+    "size": 14611,
+    "status": "ok"
+  },
+  {
+    "path": "lib/store.js",
+    "size": 12568,
+    "status": "ok"
+  },
+  {
+    "path": "lib/totp.js",
+    "size": 8179,
+    "status": "ok"
+  },
+  {
+    "path": "lib/validate.js",
+    "size": 9324,
+    "status": "ok"
+  },
+  {
+    "path": "package-lock.json",
+    "size": 79540,
+    "status": "ok"
+  },
+  {
+    "path": "package.json",
+    "size": 528,
+    "status": "ok"
+  },
+  {
+    "path": "tests/fakes/fake-db.js",
+    "size": 7530,
+    "status": "ok"
+  },
+  {
+    "path": "tests/helpers/context.js",
+    "size": 12277,
+    "status": "ok"
+  },
+  {
+    "path": "tests/helpers/harness.js",
+    "size": 2485,
+    "status": "ok"
+  },
+  {
+    "path": "tests/helpers/http.js",
+    "size": 3365,
+    "status": "ok"
+  },
+  {
+    "path": "tests/lib/attribution-parity.test.mjs",
+    "size": 9297,
+    "status": "ok"
+  },
+  {
+    "path": "tests/route/coverage.test.mjs",
+    "size": 2547,
+    "status": "ok"
+  },
+  {
+    "path": "tests/route/deployment-layout.test.mjs",
+    "size": 2568,
+    "status": "ok"
+  },
+  {
+    "path": "tests/route/pipeline.test.mjs",
+    "size": 40432,
+    "status": "ok"
+  },
+  {
+    "path": "tests/service/admin-auth.test.mjs",
+    "size": 37697,
+    "status": "ok"
+  },
+  {
+    "path": "tests/service/migration-fixes.test.mjs",
+    "size": 27842,
+    "status": "ok"
+  },
+  {
+    "path": "tools/admin-credential-seed.mjs",
+    "size": 7650,
+    "status": "ok"
+  },
+  {
+    "path": "tools/admin-totp-reset.mjs",
+    "size": 5619,
+    "status": "ok"
+  },
+  {
+    "path": "tools/gen-routes.mjs",
+    "size": 3323,
+    "status": "ok"
+  },
+  {
+    "path": "vercel.json",
+    "size": 1041,
+    "status": "ok"
+  }
+]

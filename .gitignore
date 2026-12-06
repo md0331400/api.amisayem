@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules/
+.vercel/
+
+# Secrets — never committed, values live only in Vercel environment variables
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+*credentials*.json
+*service-account*.json
+serviceAccountKey.json
+firebase-adminsdk-*.json
+
+# Local test artifacts
+tests/.tmp/
+coverage/
+*.log
+
+backend-env-values.txt
