@@ -36,7 +36,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getConfig } from '../lib/env.js';
 import { createAdminSdkDb } from '../lib/db.js';
-import { bootstrapPendingEnrollment } from '../lib/services/admin-totp.js';
+import { bootstrapPendingEnrollment, validateAdminKey } from '../lib/services/admin-totp.js';
 
 const CONFIRM_FLAG = '--i-understand-this-prints-a-secret-once';
 
@@ -100,6 +100,9 @@ function parseArgs(argv) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.adminKey) { process.stderr.write('--admin-key is required\n'); usage(2); }
+  // Validate the key right after parsing — before config, before any network access, and
+  // before the interactive guard — so a bad key fails fast with the validation rule.
+  validateAdminKey(args.adminKey);
   if (args.apply && !args.confirm) {
     process.stderr.write(`--apply also requires ${CONFIRM_FLAG}\n`);
     process.exit(2);
@@ -154,7 +157,10 @@ const isMain = Boolean(process.argv[1]) && path.resolve(process.argv[1]) === fil
 if (isMain) {
   main().catch((err) => {
     // Print the message, never the stack of a credential error (it can embed a path or a payload).
-    process.stderr.write(`failed: ${(err && err.message) || 'unknown error'}\n`);
+    // A validation error carries its fixed rule text in `details.reason` (never the rejected
+    // value) — surface it so the operator sees the rule, not just the error code.
+    const reason = err && err.details && typeof err.details.reason === 'string' ? err.details.reason : null;
+    process.stderr.write(`failed: ${reason || (err && err.message) || 'unknown error'}\n`);
     process.exit(1);
   });
 }

@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeScenario, testConfig, TEST_PASSWORD } from '../helpers/context.js';
 import * as adminAuth from '../../lib/services/admin-auth.js';
-import { bootstrapPendingEnrollment } from '../../lib/services/admin-totp.js';
+import { bootstrapPendingEnrollment, validateAdminKey } from '../../lib/services/admin-totp.js';
 import { isInteractiveEnvironment } from '../../tools/admin-totp-bootstrap.mjs';
 import { newEnrollment, totpAt, decryptSecret, generateRecoveryCodes, hashRecoveryCodes, PENDING_TTL_MS } from '../../lib/totp.js';
 
@@ -114,6 +114,99 @@ test('bootstrap — dry-run refuses an active enrollment without writing', async
   assert.equal(err.status, 409);
   assert.equal(err.code, 'totp-already-enrolled');
   assert.deepEqual(s.dbAdmin.snapshot(), before, 'a refused dry run must not write');
+});
+
+// ------------------------------------------------------------------ admin-key validation
+
+const ADMIN_KEY_RULE = "adminKey must be 1-64 characters: letters, digits, '-' or '_' only";
+
+/** Assert `validateAdminKey` throws the repo's validation error for `value`, without echoing it.
+ * The no-echo proof is exact equality: the message, the fields array and the reason are all
+ * fixed strings that do not depend on the input, so the supplied value cannot appear in them.
+ * (A substring check on the serialized error is wrong here — the JSON syntax itself contains
+ * `[`, `]` and the fixed reason text contains spaces.) */
+function assertInvalidKey(value) {
+  let err = null;
+  try {
+    validateAdminKey(value);
+  } catch (caught) {
+    err = caught;
+  }
+  assert.ok(err, `validateAdminKey(${JSON.stringify(value)}) must throw`);
+  assert.equal(err.status, 422);
+  assert.equal(err.code, 'validation-failed');
+  assert.equal(err.message, 'validation-failed', 'the message must be the fixed code, never the supplied value');
+  assert.deepEqual(err.details.fields, [{ field: 'adminKey', rule: 'admin-key-format' }]);
+  assert.equal(err.details.reason, ADMIN_KEY_RULE, 'the reason must be the fixed rule text, never the supplied value');
+}
+
+test('validateAdminKey — accepts valid keys', () => {
+  assert.equal(validateAdminKey('admin1'), 'admin1');
+  assert.equal(validateAdminKey('admin-1_x'), 'admin-1_x');
+  assert.equal(validateAdminKey('a'), 'a');
+  assert.equal(validateAdminKey('A-Z_9'), 'A-Z_9');
+  assert.equal(validateAdminKey('a'.repeat(64)), 'a'.repeat(64));
+});
+
+test('validateAdminKey — rejects invalid characters', () => {
+  for (const bad of ['.', '#', '$', '[', ']', '/', 'a b', 'a\nb', 'a\tb', 'admin1.', 'a/b', 'a#b', 'a$b', 'a[b', 'a]b', 'a\x00b']) {
+    assertInvalidKey(bad);
+  }
+});
+
+test('validateAdminKey — rejects empty and whitespace values', () => {
+  for (const bad of ['', ' ', '   ', '\t', '\n']) {
+    assertInvalidKey(bad);
+  }
+});
+
+test('validateAdminKey — rejects leading and trailing whitespace (never trims)', () => {
+  for (const bad of [' admin1', 'admin1 ', ' admin1 ']) {
+    assertInvalidKey(bad);
+  }
+});
+
+test('validateAdminKey — rejects path traversal attempts', () => {
+  for (const bad of ['..', '../admin1', 'admin1/../x', 'a/../b', '..\\admin1']) {
+    assertInvalidKey(bad);
+  }
+});
+
+test('validateAdminKey — rejects length over 64, accepts exactly 64', () => {
+  assertInvalidKey('a'.repeat(65));
+  assertInvalidKey('a'.repeat(100));
+  assert.equal(validateAdminKey('a'.repeat(64)), 'a'.repeat(64));
+});
+
+test('validateAdminKey — rejects non-string values', () => {
+  for (const bad of [null, undefined, 123, {}, []]) {
+    assertInvalidKey(bad);
+  }
+});
+
+test('bootstrap — an invalid admin key performs no database read or write', async () => {
+  const s = bootstrapScenario();
+  const before = s.dbAdmin.snapshot();
+  for (const bad of ['../admin1', ' admin1 ', 'admin1/x', '']) {
+    const err = await capture(() => bootstrap(s, bad));
+    assert.equal(err.status, 422);
+    assert.equal(err.code, 'validation-failed');
+    assert.equal(err.message, 'validation-failed', 'the message must be the fixed code, never the supplied value');
+    assert.deepEqual(err.details.fields, [{ field: 'adminKey', rule: 'admin-key-format' }]);
+    assert.equal(err.details.reason, ADMIN_KEY_RULE, 'the reason must be the fixed rule text, never the supplied value');
+  }
+  assert.deepEqual(s.dbAdmin.snapshot(), before, 'an invalid key must not read or write the database');
+  assert.equal(await s.dbAdmin.get('/auditLog'), null, 'an invalid key must not audit either');
+});
+
+test('bootstrap — valid keys with "-" and "_" and a 64-character key bootstrap successfully', async () => {
+  for (const key of ['admin-1_x', 'a'.repeat(64)]) {
+    const s = bootstrapScenario({ adminKey: key });
+    const out = await bootstrap(s, key);
+    assert.equal(out.status, 'pending');
+    const stored = await s.dbAdmin.get(`/adminTotp/${key}`);
+    assert.equal(stored.status, 'pending');
+  }
 });
 
 // ------------------------------------------------------------------ state guards
