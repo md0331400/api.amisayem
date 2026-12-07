@@ -52,9 +52,19 @@ test('deployment layout — per-depth rewrites to /api/handler, source paths blo
 test('deployment layout — .vercelignore excludes server-only paths, never api/ or lib/', () => {
   const ignored = fs.readFileSync(path.join(ROOT, '.vercelignore'), 'utf8');
   const lines = ignored.split('\n').map((l) => l.trim());
-  for (const entry of ['tests/', 'tools/', 'docs/', '.env.example', '_FETCH-MANIFEST.json', 'package.json', 'package-lock.json', 'vercel.json']) {
+  for (const entry of ['tests/', 'tools/', 'docs/', '.env.example', '_FETCH-MANIFEST.json', 'vercel.json']) {
     assert.ok(lines.includes(entry), `.vercelignore must exclude ${entry}`);
   }
+  // package.json / package-lock.json must STAY deployed (2026-12-07 fix): the
+  // build reads package.json to see "type": "module". Ignoring it makes Vercel
+  // compile every ESM file to CommonJS, and in a cache-less redeploy the
+  // function bundle then lacks `qrcode-generator` at runtime ("Cannot find
+  // module 'qrcode-generator'" from lib/totp.js, HTTP 500 on all paths —
+  // dpl_BuWqvsHb, same commit 1dd6744e as the working dpl_8jnrmLdK, whose
+  // restored build cache masked the bug). vercel.json keeps the /api/__blocked
+  // rewrites for them as a second layer; they contain no secrets.
+  assert.ok(!lines.includes('package.json'), '.vercelignore must NOT exclude package.json: the build needs it to see "type": "module"');
+  assert.ok(!lines.includes('package-lock.json'), '.vercelignore must NOT exclude package-lock.json: the build needs it to install dependencies');
   // lib/ must STAY deployed: the functions load it from /var/task at runtime
   // (relative imports). Ignoring it breaks every function at load time —
   // proven live 2026-12-06 ("Cannot find module '../lib/context.js'" + 500).

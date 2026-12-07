@@ -24,16 +24,35 @@
 # real needs a build step that bundles the functions (e.g. esbuild) — future
 # work, not this fix.
 #
-# package.json, package-lock.json, vercel.json were added 2026-12-06
-# (routing fix). The functions do NOT import them at runtime, and the build
-# reads them before the ignore is applied (build log order: install, then
-# "Found .vercelignore, removed N ignored files") — proven safe live: the
-# dpl_2WYJY26t build succeeded and the rewrites worked with them excluded.
+# package.json and package-lock.json MUST NOT be ignored (2026-12-07 fix).
+#
+# They were added here 2026-12-06 (routing fix) on the assumption that "the
+# build reads them before the ignore is applied". That assumption is WRONG —
+# proven by the production build log of dpl_BuWqvsHb (2026-12-07, same commit
+# 1dd6744e as the working deployment): the ignore is applied BEFORE "vercel
+# build" runs ("Found .vercelignore / Removed 26 ignored files" precedes
+# "Running vercel build"), so the builder never sees package.json. Without it,
+# Vercel cannot see "type": "module" and warns "Node.js functions are compiled
+# from ESM to CommonJS", then compiles every ESM file to CJS. In a cache-less
+# redeploy the function bundle then lacks `qrcode-generator` at runtime
+# ("Cannot find module 'qrcode-generator'" from lib/totp.js, HTTP 500 on all
+# paths), while the same commit deployed WITH the build cache (dpl_8jnrmLdK,
+# cache restored from 68E8paeL) worked — the cache masked the bug.
+#
+# Keeping package.json visible to the build makes Vercel treat the functions
+# as native ESM, so `import qrcode from 'qrcode-generator'` resolves normally
+# (as it does locally, where the full test suite passes).
+#
+# Trade-off, accepted: package.json / package-lock.json are now part of the
+# deployment output, so GET /package.json may return 200 instead of 404.
+# They contain NO secrets (only name/version/description/dependency names) and
+# vercel.json keeps the /api/__blocked rewrites for them as a second layer.
+# A readable package.json is far less harmful than a 500 on every endpoint.
+# vercel.json itself stays ignored: Vercel reads it as config before the
+# ignore is applied, and the functions do not import it at runtime.
 tests/
 tools/
 docs/
 .env.example
 _FETCH-MANIFEST.json
-package.json
-package-lock.json
 vercel.json
