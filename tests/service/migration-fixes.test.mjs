@@ -209,7 +209,36 @@ test('fix #6 — B1 creates the Auth user server-side and returns a custom token
   });
   assert.equal(replay.status, 201);
   assert.equal(replay.headers['idempotency-replayed'], 'true');
+  assert.equal(replay.body.customToken, undefined, 'a replay must never re-disclose a custom token');
   assert.equal(Object.values(w.seed.users).filter((p) => p.email === 'new@example.test').length, 1);
+});
+
+test('C-1 — B1 refuses signup for an existing Auth account without minting a token', async () => {
+  const w = world({
+    scenario: {
+      authUsers: {
+        'uid-user-1': { uid: 'uid-user-1', email: 'ayesha@example.test', password: 'Correct-Passw0rd!' }
+      }
+    }
+  });
+  const before = structuredClone(w.seed.users[USER_KEY]);
+  const r = await invokeJson(w.ctx, {
+    method: 'POST', url: '/v1/auth/signup',
+    headers: { 'idempotency-key': IDEM2 },
+    body: { email: 'ayesha@example.test', password: 'Attacker-Chosen1!', displayName: 'Attacker' }
+  });
+  assert.equal(r.status, 409, `existing-account signup must be refused: ${JSON.stringify(r.body)}`);
+  assert.equal(r.body.error.code, 'duplicate-email');
+  assert.equal(r.body.customToken, undefined);
+  assert.ok(
+    !w.scenario.auth.calls.some(([name]) => name === 'createCustomToken'),
+    'no custom token may be minted for an existing account'
+  );
+  assert.ok(
+    !w.scenario.auth.calls.some(([name]) => name === 'createUser'),
+    'no replacement Auth account may be created'
+  );
+  assert.deepEqual(w.seed.users[USER_KEY], before, 'the existing profile must not be overwritten');
 });
 
 test('fix #6 — B1 still accepts the legacy bearer path, and refuses a request with neither password nor token', async () => {
