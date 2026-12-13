@@ -1,4 +1,13 @@
 {
+  "outputDirectory": "public",
+  "functions": {
+    "api/handler.js": {
+      "includeFiles": "lib/**"
+    },
+    "api/[...path].js": {
+      "includeFiles": "lib/**"
+    }
+  },
   "rewrites": [
     {
       "destination": "/api/__blocked",
