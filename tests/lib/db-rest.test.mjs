@@ -99,3 +99,19 @@ test('REST multi-path PATCH does not send the unsupported ETag request header', 
   assert.equal(calls[0].method, 'PATCH');
   assert.equal(calls[0].headers['X-Firebase-ETag'], undefined);
 });
+
+
+test('REST multi-path update strips leading slashes from PATCH keys', async () => {
+  const calls = [];
+  const db = createRestDb(config, {
+    accessTokenImpl: async () => 'test-token',
+    fetchImpl: async (url, init) => {
+      calls.push({ url, init });
+      return new Response('null', { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+  });
+  await db.update({ '/users/key1/updatedAt': 123, '/userUids/uid1': 'key1' });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].init.method, 'PATCH');
+  assert.deepEqual(JSON.parse(calls[0].init.body), { 'users/key1/updatedAt': 123, 'userUids/uid1': 'key1' });
+});
