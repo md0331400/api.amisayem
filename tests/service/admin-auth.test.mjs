@@ -555,10 +555,9 @@ test('F4 — revokeAllDevices:false revokes only the calling session (the other 
 // ---------------------------------------------------------------- F5 / F6 / F7
 
 test('F5 — enrol returns the secret, otpauth URL and inline SVG once; the secret is stored encrypted', async () => {
-  const s = adminScenario();
-  await s.dbAdmin.remove('/adminTotp/admin1');
+  const s = adminScenario({ status: 'pending' });
   const admin = plainAdmin(s);
-  const out = await adminTotp.enroll(s.ctx({}), admin);
+  const out = await adminTotp.enroll(s.ctx({}), admin, { code: totpAt(s.secret, s.base.now) });
   assert.equal(out.status, 200);
   assert.match(out.body.secret, /^[A-Z2-7]+=*$/);
   assert.ok(out.body.otpauthUrl.startsWith('otpauth://totp/'));
@@ -581,10 +580,55 @@ test('F5 — enrol returns the secret, otpauth URL and inline SVG once; the secr
 
 test('F5 — an already-active secret cannot be re-rolled over HTTP (break-glass only)', async () => {
   const s = adminScenario();
-  const err = await capture(() => adminTotp.enroll(s.ctx({}), plainAdmin(s)));
+  const err = await capture(() => adminTotp.enroll(s.ctx({}), plainAdmin(s), { code: totpAt(s.secret, s.base.now) }));
   assert.equal(err.status, 409);
   assert.equal(err.code, 'totp-already-enrolled');
   assert.equal(err.details.script, 'tools/admin-totp-reset.mjs');
+});
+
+test('F5 — step-up: pending re-enrol requires a fresh code from the pending secret', async () => {
+  const s = adminScenario({ status: 'pending' });
+  const admin = plainAdmin(s);
+  const noCode = await capture(() => adminTotp.enroll(s.ctx({}), admin, {}));
+  assert.equal(noCode.status, 401);
+  assert.equal(noCode.details.reason, 'totp-code-required');
+  const wrong = await capture(() => adminTotp.enroll(s.ctx({}), admin, { code: '000000' }));
+  assert.equal(wrong.status, 401);
+  assert.equal(wrong.details.reason, 'totp-invalid');
+  assert.equal((await s.dbAdmin.get('/adminTotp/admin1')).status, 'pending', 'failed step-up changes nothing');
+});
+
+test('F5 — no existing factor: session alone cannot create the first factor over HTTP', async () => {
+  const s = adminScenario();
+  await s.dbAdmin.remove('/adminTotp/admin1');
+  const err = await capture(() => adminTotp.enroll(s.ctx({}), plainAdmin(s), { code: '123456' }));
+  assert.equal(err.status, 409);
+  assert.equal(err.code, 'totp-enrollment-required');
+  assert.equal(await s.dbAdmin.get('/adminTotp/admin1'), null);
+});
+
+test('F5 — concurrent enrol with the same code: exactly one wins (replay race)', async () => {
+  const s = adminScenario({ status: 'pending' });
+  const admin = plainAdmin(s);
+  const code = totpAt(s.secret, s.base.now);
+  const results = await Promise.allSettled([
+    adminTotp.enroll(s.ctx({}), admin, { code }),
+    adminTotp.enroll(s.ctx({}), admin, { code })
+  ]);
+  assert.equal(results.filter((r) => r.status === 'fulfilled').length, 1);
+  assert.equal(results.filter((r) => r.status === 'rejected').length, 1);
+});
+
+test('F6 — totp-attempt limit is keyed by server-resolved admin identity, atomically', async () => {
+  const s = adminScenario({ status: 'pending' });
+  const rateCtx = { opId: 'F6', identities: { challenge: null, admin: 'admin-test-hash' } };
+  const results = await Promise.allSettled(
+    Array.from({ length: 10 }, () => s.store.enforce('totp-attempt', rateCtx, { phase: 'post' }))
+  );
+  assert.equal(results.filter((r) => r.status === 'fulfilled').length, 5);
+  const rejected = results.filter((r) => r.status === 'rejected');
+  assert.equal(rejected.length, 5);
+  assert.ok(rejected.every((r) => r.reason.status === 429));
 });
 
 test('F6 — confirm flips pending → active and issues 10 single-use recovery codes once', async () => {

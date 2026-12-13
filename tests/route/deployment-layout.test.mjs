@@ -24,6 +24,12 @@ test('deployment layout — exactly two API functions exist: generated catch-all
 
 test('deployment layout — per-depth rewrites to /api/handler, source paths blocked, /api/app-update aliased', () => {
   const config = JSON.parse(fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
+  assert.equal(config.outputDirectory, 'public', 'only public/ is static output; lib/ must not be served');
+  assert.deepEqual(config.functions, {
+    'api/handler.js': { includeFiles: 'lib/**' },
+    'api/[...path].js': { includeFiles: 'lib/**' }
+  });
+  assert.ok(fs.existsSync(path.join(ROOT, 'public/index.html')), 'public/index.html is the only static page');
   assert.deepEqual(config.rewrites, [
     { source: '/lib/:path*', destination: '/api/__blocked' },
     { source: '/tools/:path*', destination: '/api/__blocked' },
