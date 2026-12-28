@@ -309,7 +309,7 @@ test('fix #6 — G3e sends server-side with the key, generates a link without it
 
 // ------------------------------------------------------------------ #9 download dedupe
 
-test('fix #9 — rapid repeat clicks with fresh keys count once; a click after 60s counts again', async () => {
+test('fix #9 — rapid repeat clicks with fresh keys count once; a click after 24h counts again', async () => {
   const T = 1780000000000;
   const w = world();
   const base = { now: T };
@@ -327,10 +327,10 @@ test('fix #9 — rapid repeat clicks with fresh keys count once; a click after 6
   assert.equal(second.headers['X-Download-Deduped'], 'true');
   assert.equal(w.seed.apps[APP].downloads, 42, 'the counter must be unchanged by the deduped click');
 
-  const ctx3 = w.scenario.ctx({ now: T + 61_000 });
+  const ctx3 = w.scenario.ctx({ now: T + 24*60*60*1000 + 1000 });
   const third = await downloadResolve(ctx3, { appKey: APP }, { idempotencyKey: IDEM3 });
   assert.equal(third.status, 200);
-  assert.equal(third.body.countedNow, true, 'a click after the 60s window counts again');
+  assert.equal(third.body.countedNow, true, 'a click after the 24h window counts again');
   assert.equal(w.seed.apps[APP].downloads, 43);
 });
 
